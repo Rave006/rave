@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>13</title>
+
+<style>
+body {
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background: linear-gradient(135deg,#0f172a,#1e293b);
+  font-family: Arial;
+  color:white;
+}
+
+.container {
+  width:420px;
+  background:#020617;
+  padding:20px;
+  border-radius:20px;
+  box-shadow:0 20px 50px rgba(0,0,0,0.6);
+  text-align:center;
+}
+
+h1 { margin-bottom:10px; }
+
+.question {
+  font-size:20px;
+  margin:20px 0;
+}
+
+.choices button {
+  width:100%;
+  margin:5px 0;
+  padding:10px;
+  border:none;
+  border-radius:10px;
+  background:#1e293b;
+  color:white;
+  cursor:pointer;
+}
+
+.choices button:hover { background:#38bdf8; }
+
+.result { margin-top:10px; }
+.score { color:#22c55e; }
+.timer { color:#facc15; margin-top:5px; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Quiz Game</h1>
+  <div id="timer" class="timer"></div>
+  <div id="question" class="question"></div>
+  <div id="choices" class="choices"></div>
+  <div id="result" class="result"></div>
+  <div id="score" class="score"></div>
+</div>
+
+<script>
+const quiz = [
+  // ง่าย
+  {q:"1+1 = ?", choices:["1","2","3","4"], a:"2"},
+  {q:"2+3 = ?", choices:["4","5","6","7"], a:"5"},
+  {q:"5-2 = ?", choices:["1","2","3","4"], a:"3"},
+  {q:"3+4 = ?", choices:["5","6","7","8"], a:"7"},
+  {q:"10-7 = ?", choices:["2","3","4","5"], a:"3"},
+
+  // พื้นฐาน
+  {q:"5×5 = ?", choices:["10","20","25","30"], a:"25"},
+  {q:"12÷4 = ?", choices:["2","3","4","5"], a:"3"},
+  {q:"9+8 = ?", choices:["15","16","17","18"], a:"17"},
+  {q:"15-6 = ?", choices:["7","8","9","10"], a:"9"},
+  {q:"7×3 = ?", choices:["18","19","20","21"], a:"21"},
+
+  // กลาง
+  {q:"20÷5 = ?", choices:["2","3","4","5"], a:"4"},
+  {q:"6×6 = ?", choices:["30","32","34","36"], a:"36"},
+  {q:"18+7 = ?", choices:["23","24","25","26"], a:"25"},
+  {q:"30-12 = ?", choices:["16","17","18","19"], a:"18"},
+  {q:"9×4 = ?", choices:["34","35","36","37"], a:"36"},
+
+  // ยากขึ้น
+  {q:"45÷9 = ?", choices:["3","4","5","6"], a:"5"},
+  {q:"11×8 = ?", choices:["80","82","84","88"], a:"88"},
+  {q:"50-23 = ?", choices:["25","26","27","28"], a:"27"},
+  {q:"14+19 = ?", choices:["31","32","33","34"], a:"33"},
+  {q:"7×7 = ?", choices:["47","48","49","50"], a:"49"},
+
+  // ยาก
+  {q:"64÷8 = ?", choices:["6","7","8","9"], a:"8"},
+  {q:"13×7 = ?", choices:["89","90","91","92"], a:"91"},
+  {q:"100-45 = ?", choices:["50","55","60","65"], a:"55"},
+  {q:"25+37 = ?", choices:["60","61","62","63"], a:"62"},
+  {q:"12×12 = ?", choices:["124","134","144","154"], a:"144"},
+
+  // โหด
+  {q:"81÷9 = ?", choices:["7","8","9","10"], a:"9"},
+  {q:"15×9 = ?", choices:["125","135","145","155"], a:"135"},
+  {q:"200-89 = ?", choices:["101","111","121","131"], a:"111"},
+  {q:"48+76 = ?", choices:["114","124","134","144"], a:"124"},
+  {q:"(6×5)+10 = ?", choices:["30","35","40","45"], a:"40"}
+];
+
+let index = 0;
+let score = 0;
+let time = 10;
+let timer;
+
+// shuffle
+quiz.sort(() => Math.random() - 0.5);
+
+function loadQuestion(){
+  clearInterval(timer);
+  time = 10;
+  startTimer();
+
+  let q = quiz[index];
+  document.getElementById("question").innerText = q.q;
+
+  let choicesHTML = "";
+  q.choices.forEach(c => {
+    choicesHTML += `<button onclick="checkAnswer('${c}')">${c}</button>`;
+  });
+  document.getElementById("choices").innerHTML = choicesHTML;
+}
+
+function checkAnswer(ans){
+  let correct = quiz[index].a;
+
+  if(ans === correct){
+    document.getElementById("result").innerText = "ถูกต้อง!";
+    score++;
+  } else {
+    document.getElementById("result").innerText = "ผิด! ตอบ: " + correct;
+  }
+
+  next();
+}
+
+function next(){
+  index++;
+  clearInterval(timer);
+
+  if(index < quiz.length){
+    setTimeout(()=>{
+      document.getElementById("result").innerText="";
+      loadQuestion();
+    },1000);
+  } else {
+    document.getElementById("question").innerText = "จบเกม";
+    document.getElementById("choices").innerHTML = "";
+    document.getElementById("score").innerText = "คะแนน: " + score + "/" + quiz.length;
+  }
+}
+
+function startTimer(){
+  timer = setInterval(()=>{
+    document.getElementById("timer").innerText = "เวลา: " + time;
+    time--;
+
+    if(time < 0){
+      document.getElementById("result").innerText = "หมดเวลา!";
+      next();
+    }
+  },1000);
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
